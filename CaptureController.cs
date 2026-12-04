@@ -31,7 +31,7 @@ internal sealed class CaptureController
     {
         tray = new TrayMenuWindow(Queue);
         toolbar = new ToolbarWindow(Queue, HideToolbar, ShowCommandMenu);
-        quick = new QuickAccessWindow(OpenAsync, CopyAsync, SaveAsync, PinAsync, RecognizeAsync,
+        quick = new QuickAccessWindow(OpenAsync, CopyAsync, SaveAsync, PinAsync, RecognizeAsync, DeleteAsync,
             delta => _ = BrowseOverlayAsync(delta), DismissOverlay);
         toolbar.AppWindow.Closing += (_, e) =>
         {
@@ -125,6 +125,16 @@ internal sealed class CaptureController
             toolbar.HideNow();
             quick.HideNow();
             ToastWindow.HideNow();
+            if (command == CaptureCommand.TimedRegion)
+            {
+                // The desktop is frozen only after the delay, so menus and hover states opened meanwhile are kept.
+                ToastWindow.Show($"Capturing in {settings.Delay} seconds", "Open what you need, then select a region.", Glyph.Timer);
+                await Task.Delay(TimeSpan.FromSeconds(settings.Delay));
+                ToastWindow.HideNow();
+                monitor = NativeWindow.CursorMonitor();
+                bounds = NativeWindow.GetMonitor(monitor).Bounds;
+                command = CaptureCommand.Region;
+            }
             await Task.Run(NativeWindow.DwmFlush);
             if (command == CaptureCommand.RecordDisplay)
             {
@@ -343,6 +353,22 @@ internal sealed class CaptureController
     {
         var text = await TextRecognition.CopyAsync(await File.ReadAllBytesAsync(capture.Path));
         if (text.Length == 0) throw new InvalidOperationException("No text detected in this screenshot.");
+    }
+
+    /// <summary>Recycle Bin, not permanent deletion, so a slip is recoverable without a confirmation prompt.</summary>
+    private async Task DeleteAsync(CaptureEntry capture)
+    {
+        CaptureStore.Recycle(capture.Path);
+        captures = store.ReadAll();
+        historyWindow?.Refresh();
+        ToastWindow.Show("Moved to Recycle Bin", capture.Name, Glyph.Trash);
+        if (captures.Count == 0)
+        {
+            await quick.DismissAsync();
+            return;
+        }
+        overlayIndex = Math.Min(overlayIndex, captures.Count - 1);
+        await ShowOverlayAsync(animate: false);
     }
 
     private Task SaveAsync(CaptureEntry capture) => SaveAsync(capture, quick);

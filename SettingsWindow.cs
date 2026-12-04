@@ -76,6 +76,12 @@ internal sealed class SettingsWindow : Window
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact
         };
         AutomationProperties.SetName(timeout, "Hide after seconds");
+        var delay = new ComboBox
+        {
+            ItemsSource = CaptureSettings.Delays.Select(seconds => $"{seconds} seconds").ToArray(),
+            SelectedIndex = Array.IndexOf(CaptureSettings.Delays, initial.Delay), MinWidth = 150
+        };
+        AutomationProperties.SetName(delay, "Delay before a timed capture");
         var shortcuts = new[] { "Capture region", "Capture window", "Capture display", "Open toolbar", "Restore Quick Access" };
         var keys = shortcuts.Select((label, index) =>
         {
@@ -102,7 +108,9 @@ internal sealed class SettingsWindow : Window
         UpdateThemeChoices();
 
         var capture = Page("Capture", "How screenshots are taken.");
-        capture.Children.Add(Group(Row("Include pointer in screenshots", "Adds the mouse pointer to region, window and display captures.", cursor)));
+        capture.Children.Add(Group(
+            Row("Include pointer in screenshots", "Adds the mouse pointer to region, window and display captures.", cursor),
+            Row("Delay before a timed capture", "Used by Capture region after delay.", delay)));
 
         var quick = Page("Quick Access", "The floating preview shown after every capture.");
         quick.Children.Add(Group(
@@ -153,7 +161,8 @@ internal sealed class SettingsWindow : Window
                     Shortcuts = keys.Select(key => key.Text.Trim()).ToArray(),
                     Theme = theme,
                     Translucency = translucency,
-                    ReduceMotion = reduceMotion
+                    ReduceMotion = reduceMotion,
+                    Delay = CaptureSettings.Delays[Math.Max(0, delay.SelectedIndex)]
                 });
                 savedTheme = theme;
                 savedTranslucency = translucency;
@@ -172,6 +181,7 @@ internal sealed class SettingsWindow : Window
             autoCopy.IsOn = defaults.AutoCopy;
             corner.SelectedIndex = defaults.Corner;
             timeout.Value = defaults.Timeout;
+            delay.SelectedIndex = Array.IndexOf(CaptureSettings.Delays, defaults.Delay);
             for (var i = 0; i < keys.Length; i++) keys[i].Text = defaults.KeyBindings[i];
             translucent.IsOn = defaults.Translucency;
             motion.IsOn = defaults.ReduceMotion;

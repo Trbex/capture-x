@@ -5,7 +5,7 @@ namespace RealCaptureX;
 internal enum CaptureCommand
 {
     Region = 1, Window, Display, Toolbar, Recent, History, Settings, Exit, Text, Scroll, RecordRegion, RecordDisplay, OpenStudio,
-    RepeatRegion, ScrollHorizontal
+    RepeatRegion, ScrollHorizontal, TimedRegion
 }
 
 internal sealed class ShellIntegration : IDisposable

@@ -91,11 +91,7 @@ dotnet publish RealCaptureX.csproj -c Release -r win-x64 --self-contained -o art
 
 ## Roadmap
 
-- Test selection and preview placement across monitors with different scaling factors and on HDR displays.
-- Exercise longer recordings with physical microphones, system audio and webcam inputs.
-- Explore automatic scrolling and improve stitching on pages with fixed headers.
-
-The [implementation and verification notes](PROGRESS.md) track these items alongside the results available today.
+[ROADMAP.md](ROADMAP.md) lists what works, how each feature was verified and what is planned for 1.0. The [implementation and verification notes](PROGRESS.md) record earlier test results.
 
 ## Project
 

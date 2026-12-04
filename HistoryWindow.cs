@@ -124,7 +124,7 @@ internal sealed class HistoryWindow : Window
                 PrimaryButtonText = "Delete", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
             };
             if (await prompt.ShowAsync() != ContentDialogResult.Primary) return;
-            await (await StorageFile.GetFileFromPathAsync(entry.Path)).DeleteAsync();
+            CaptureStore.Recycle(entry.Path);
             deleted();
             Refresh();
         });

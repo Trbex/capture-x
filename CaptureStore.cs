@@ -11,9 +11,10 @@ internal sealed record CaptureEntry(string Path, DateTimeOffset Created, string 
 
 internal sealed record CaptureSettings(int Corner = 0, int Timeout = 12, bool ShowPreview = true, bool AutoCopy = false,
     bool IncludePointer = false, string[]? Shortcuts = null, ProductTheme Theme = ProductTheme.System,
-    bool Translucency = true, bool ReduceMotion = false)
+    bool Translucency = true, bool ReduceMotion = false, int Delay = 5)
 {
     internal string[] KeyBindings => Shortcuts ?? CaptureShortcut.Defaults();
+    internal static readonly int[] Delays = [3, 5, 10];
 }
 
 internal sealed class CaptureStore
@@ -48,6 +49,13 @@ internal sealed class CaptureStore
         await WritePngAsync(path, frame, replace: false);
         return new CaptureEntry(path, date, mode, frame.Width, frame.Height);
     }
+
+    /// <summary>
+    /// Moves a file to the Recycle Bin. StorageFile.DeleteAsync deletes permanently in this unpackaged app even with
+    /// StorageDeleteOption.Default (measured 4 Dec 2026), so the shell does it.
+    /// </summary>
+    internal static void Recycle(string path) => Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path,
+        Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
 
     internal static async Task WritePngAsync(string path, CaptureFrame frame, bool replace)
     {
@@ -90,6 +98,7 @@ internal sealed class CaptureStore
             {
                 Corner = Math.Clamp(value.Corner, 0, 3),
                 Timeout = Math.Clamp(value.Timeout, 0, 600),
+                Delay = CaptureSettings.Delays.Contains(value.Delay) ? value.Delay : 5,
                 Theme = Enum.IsDefined(value.Theme) ? value.Theme : ProductTheme.System
             };
         }

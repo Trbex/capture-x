@@ -5,6 +5,22 @@ namespace RealCaptureX;
 
 internal static class CaptureMathChecks
 {
+    /// <summary>Runs every check; the exit code and stderr are what CI reads.</summary>
+    public static int Report()
+    {
+        try
+        {
+            Run();
+            Console.Out.WriteLine("Self-check passed.");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Self-check failed: {ex}");
+            return 1;
+        }
+    }
+
     public static void Run()
     {
         const int width = 96;

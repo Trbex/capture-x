@@ -78,6 +78,26 @@ jobs:
       - name: Restore
         run: dotnet restore $env:PROJECT -r $env:RUNTIME
 
+      - name: Check for vulnerable packages
+        run: |
+          $report = dotnet list $env:PROJECT package --vulnerable --include-transitive 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0) { Write-Host $report; throw "dotnet list package failed with exit code $LASTEXITCODE" }
+          Write-Host $report
+          # Vulnerable packages are listed on lines starting with '>'.
+          if ($report -match '(?m)^\s*>\s') { throw "Vulnerable NuGet packages found" }
+
+      - name: Run self-check
+        run: |
+          dotnet build $env:PROJECT --configuration Debug --runtime $env:RUNTIME --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "Debug build failed with exit code $LASTEXITCODE" }
+          $exe = Get-ChildItem bin\Debug -Recurse -Filter RealCaptureX.exe | Select-Object -First 1
+          if (-not $exe) { throw "Debug RealCaptureX.exe not found" }
+          # The checks run from Program.Main before XAML starts; the WinExe reports through its exit code and stderr.
+          $run = Start-Process $exe.FullName -ArgumentList '--self-check' -Wait -PassThru -NoNewWindow `
+            -RedirectStandardOutput self-check.out -RedirectStandardError self-check.err
+          Get-Content self-check.out, self-check.err
+          if ($run.ExitCode -ne 0) { throw "Self-check failed with exit code $($run.ExitCode)" }
+
       - name: Publish self-contained portable app
         run: >
           dotnet publish $env:PROJECT

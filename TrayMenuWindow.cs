@@ -58,6 +58,7 @@ internal sealed class TrayMenuWindow : Window
             Action(CaptureCommand.Window, "Capture window", Glyph.Window, 1),
             Action(CaptureCommand.Display, "Capture display", Glyph.Display, 2),
             Action(CaptureCommand.RepeatRegion, "Repeat last region", Glyph.Repeat),
+            Action(CaptureCommand.TimedRegion, "Capture region after delay", Glyph.Timer),
             Action(CaptureCommand.Scroll, "Scrolling capture", Glyph.Scroll),
             Action(CaptureCommand.ScrollHorizontal, "Horizontal scrolling", Glyph.HorizontalScroll),
             Action(CaptureCommand.Text, "Capture text (OCR)", Glyph.Scan));

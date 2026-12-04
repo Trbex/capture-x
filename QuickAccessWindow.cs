@@ -43,7 +43,8 @@ internal sealed class QuickAccessWindow : Window
     private double anchorX;
 
     public QuickAccessWindow(Func<CaptureEntry, Task> open, Func<CaptureEntry, Task> copy, Func<CaptureEntry, Task> save,
-        Func<CaptureEntry, Task> pin, Func<CaptureEntry, Task> text, Action<int> browse, Action dismiss)
+        Func<CaptureEntry, Task> pin, Func<CaptureEntry, Task> text, Func<CaptureEntry, Task> delete, Action<int> browse,
+        Action dismiss)
     {
         Title = "REAL Capture X — Quick Access";
         NativeWindow.ToolWindow(this);
@@ -95,7 +96,9 @@ internal sealed class QuickAccessWindow : Window
                     new MenuAction("Annotate", Glyph.Pen, () => _ = UseAsync(open, null)),
                     new MenuAction("Pin to screen", Glyph.Pin, () => _ = UseAsync(pin, "Pinned")),
                     new MenuAction("Copy text (OCR)", Glyph.Scan, () => _ = UseAsync(text, "Text copied")),
-                    new MenuAction("Save PNG as…", Glyph.Save, () => _ = UseAsync(save, null)))
+                    new MenuAction("Save PNG as…", Glyph.Save, () => _ = UseAsync(save, null))),
+                new MenuSection(null,
+                    new MenuAction("Move to Recycle Bin", Glyph.Trash, () => _ = UseAsync(delete, null), Destructive: true))
             ], 230, onClosed: () => { menuOpen = false; RestartTimer(); });
         };
         var center = new StackPanel

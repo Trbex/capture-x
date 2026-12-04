@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** Deleting a screenshot from History removed it permanently instead of moving it to the Recycle Bin.
+- Added **Move to Recycle Bin** to the Quick Access menu.
+- Added **Capture region after delay** to the command menu. Choose 3, 5 or 10 seconds in **Settings → Capture**.
+- Release builds record fatal errors in `%LOCALAPPDATA%\REAL Capture X\crash.log`.
+- CI runs the built-in self-check and fails on NuGet packages with known vulnerabilities.
+- Added [ROADMAP.md](ROADMAP.md) with the verified status of every feature.
+
 ## 0.2.1 · 26 November 2026
 
 - Fixed a crash when switching appearance modes while a floating window was open. The custom glass backdrop now handles WinUI configuration changes itself.
