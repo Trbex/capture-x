@@ -21,7 +21,7 @@ These licenses are compatible with GPLv3: MIT and BSD-style terms are permissive
 
 ## Components under Microsoft license terms
 
-These binaries are redistributable under Microsoft's terms but are not free software. They are not part of Windows itself, so the GPL's System Library exception does not cover them. Distributing them with GPL code needs the additional permission described in [GPL-ADDITIONAL-PERMISSION-PROPOSED.md](https://github.com/Trbex/capture-x/blob/main/docs/legal/GPL-ADDITIONAL-PERMISSION-PROPOSED.md), which has **not been adopted yet**.
+These binaries are redistributable under Microsoft's terms but are not free software. They are not part of Windows itself, so the GPL's System Library exception does not cover them. REAL Capture X grants an additional permission under GPLv3 section 7 to convey the program combined with them; see [LICENSE-EXCEPTION](LICENSE-EXCEPTION), which ships with the portable build.
 
 | Component | Files in the portable build | Terms |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
-# Proposed GPLv3 section 7 additional permission
+# GPLv3 section 7 additional permission
 
-**Status: proposal, not adopted and not reviewed by a lawyer.** Only the copyright holder can grant this permission. Until it is adopted, it has no effect.
+**Status: adopted on 4 December 2026 by the copyright holder, REALTRBEX. Not reviewed by a lawyer.** The binding text is in [LICENSE-EXCEPTION](../../LICENSE-EXCEPTION). This page explains why it exists.
 
 ## Why it is needed
 
@@ -8,17 +8,17 @@ The portable Windows build is self-contained. Next to the GPL-licensed REAL Capt
 
 Without an additional permission, a recipient who conveys the binary cannot provide Corresponding Source for those components, so redistributing the portable build would not comply with the GPL. The copyright holder can remove that conflict with a section 7 additional permission. The text below adapts the linking-exception template in the Free Software Foundation's GPL FAQ. The template's optional last sentence requires the library's source to be included; these Microsoft libraries have no public source for their binaries, so the adaptation says the opposite.
 
-## Proposed text
+## Text
 
 > Additional permission under GNU GPL version 3 section 7
 >
 > If you modify this Program, or any covered work, by linking or combining it with the Microsoft Windows App SDK, Win2D, the Windows ML runtime, the Microsoft Edge WebView2 SDK or the Windows SDK projection for .NET (or modified versions of those libraries), containing parts covered by the terms of their Microsoft license terms, the licensors of this Program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination need not include the source code for the parts of those libraries used.
 
-## Adopting it
+## Where it applies
 
-1. Add the proposed text, without the quote markers, below a short heading at the end of the README license section and in a new `LICENSE-EXCEPTION` file. Leave `LICENSE` verbatim.
-2. Ship `LICENSE-EXCEPTION` with the portable build and add it to the CI file check.
-3. Add a sentence to CONTRIBUTING saying that contributions are accepted under the GPL with this permission.
+- `LICENSE-EXCEPTION` holds the text. `LICENSE` stays the verbatim GPLv3.
+- The portable build ships `LICENSE-EXCEPTION`, and the CI file check requires it.
+- The README license section and CONTRIBUTING state that the project and its contributions carry this permission.
 
 ## Open items beyond the GPL
 

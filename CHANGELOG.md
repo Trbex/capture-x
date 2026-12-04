@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- REAL Capture X is now licensed under the GNU General Public License version 3 only (GPL-3.0-only), copyright REALTRBEX. The portable build includes the license, and **Settings → About** shows it. Added a [trademark and branding policy](TRADEMARKS.md) and per-component license information in the [third-party notices](THIRD-PARTY-NOTICES.md).
+- REAL Capture X is now licensed under the GNU General Public License version 3 only (GPL-3.0-only), copyright REALTRBEX. The portable build includes the license, and **Settings → About** shows it. Added a [trademark and branding policy](TRADEMARKS.md) and per-component license information in the [third-party notices](THIRD-PARTY-NOTICES.md). A GPLv3 section 7 additional permission ([LICENSE-EXCEPTION](LICENSE-EXCEPTION)) allows conveying the program with the bundled Microsoft runtime components.
 - **Fixed:** Deleting a screenshot from History removed it permanently instead of moving it to the Recycle Bin.
 - Added **Move to Recycle Bin** to the Quick Access menu.
 - Added **Capture region after delay** to the command menu. Choose 3, 5 or 10 seconds in **Settings → Capture**, and press Esc to cancel the countdown.

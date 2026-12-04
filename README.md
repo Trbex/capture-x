@@ -105,4 +105,10 @@ REAL Capture X is free software: you can redistribute it and modify it under the
 
 The name REAL Capture X and its logo are not covered by the GPL. Modified builds must use a different name and icon; see the [trademark and branding policy](TRADEMARKS.md). The portable build also contains Microsoft runtime components under their own terms, listed in the [third-party notices](THIRD-PARTY-NOTICES.md).
 
+### Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with the Microsoft Windows App SDK, Win2D, the Windows ML runtime, the Microsoft Edge WebView2 SDK or the Windows SDK projection for .NET (or modified versions of those libraries), containing parts covered by the terms of their Microsoft license terms, the licensors of this Program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination need not include the source code for the parts of those libraries used.
+
+The same text is in [LICENSE-EXCEPTION](LICENSE-EXCEPTION). [Why it exists](docs/legal/GPL-ADDITIONAL-PERMISSION.md).
+
 [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Trademarks](TRADEMARKS.md)
