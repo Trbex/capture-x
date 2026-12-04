@@ -131,8 +131,19 @@ internal sealed class CaptureController
             if (command == CaptureCommand.TimedRegion)
             {
                 // The desktop is frozen only after the delay, so menus and hover states opened meanwhile are kept.
-                ToastWindow.Show($"Capturing in {settings.Delay} seconds", "Open what you need, then select a region.", Glyph.Timer);
-                await Task.Delay(TimeSpan.FromSeconds(settings.Delay));
+                using var countdown = new CancellationTokenSource();
+                var escapable = shell?.HoldEscape(countdown.Cancel) == true;
+                ToastWindow.Show($"Capturing in {settings.Delay} seconds",
+                    escapable ? "Set up the screen. Press Esc to cancel." : "Set up the screen, then select a region.", Glyph.Timer);
+                try { await Task.Delay(TimeSpan.FromSeconds(settings.Delay), countdown.Token); }
+                catch (OperationCanceledException)
+                {
+                    ToastWindow.Show("Timed capture canceled", null, Glyph.Close);
+                    if (wasVisible) ShowToolbar();
+                    if (previewWasVisible) await ShowOverlayAsync(animate: false);
+                    return;
+                }
+                finally { shell?.ReleaseEscape(); }
                 ToastWindow.HideNow();
                 monitor = NativeWindow.CursorMonitor();
                 bounds = NativeWindow.GetMonitor(monitor).Bounds;

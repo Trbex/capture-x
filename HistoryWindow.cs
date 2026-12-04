@@ -25,6 +25,8 @@ internal sealed class HistoryWindow : Window
     private readonly Button videos;
     private readonly Button openButton;
     private readonly StackPanel shotActions = new() { Orientation = Orientation.Horizontal, Spacing = 3 };
+    private readonly TextBox search = new() { PlaceholderText = "Search date, type or size", Margin = new Thickness(6, 6, 6, 2) };
+    private readonly Dictionary<ListViewItem, string> searchText = [];
     private readonly Func<CaptureEntry, Task> openImage;
     private readonly Func<string, Task> openVideo;
     private bool videoMode;
@@ -67,12 +69,22 @@ internal sealed class HistoryWindow : Window
         list.Padding = new Thickness(4);
         list.SelectionChanged += async (_, _) => await PreviewAsync();
         list.DoubleTapped += async (_, _) => await OpenSelectedAsync();
+        AutomationProperties.SetName(search, "Search captures");
+        search.TextChanged += (_, _) => ApplyFilter();
+        var find = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control };
+        find.Invoked += (_, e) => { search.Focus(FocusState.Keyboard); e.Handled = true; };
+        root.KeyboardAccelerators.Add(find);
+        root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
+        ToolTipService.SetToolTip(search, "Search history (Ctrl+F)");
         var library = new Grid();
+        library.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         library.RowDefinitions.Add(new RowDefinition());
         library.RowDefinitions.Add(new RowDefinition { Height = new GridLength(29) });
+        library.Children.Add(search);
+        Grid.SetRow(list, 1);
         library.Children.Add(list);
         count.Margin = new Thickness(10, 0, 0, 0);
-        Grid.SetRow(count, 1);
+        Grid.SetRow(count, 2);
         library.Children.Add(count);
         split.Children.Add(new Border
         {
@@ -174,19 +186,51 @@ internal sealed class HistoryWindow : Window
     internal void Refresh()
     {
         var old = Selected;
+        searchText.Clear();
         if (videoMode)
         {
             var folder = Path.Combine(CaptureStore.Root, "Recordings");
             var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.mp4").OrderDescending().ToArray() : [];
-            list.ItemsSource = files.Select(path => Item(path, Path.GetFileNameWithoutExtension(path), "MP4 recording", Glyph.Video)).ToArray();
+            list.ItemsSource = files.Select(path => Searchable(Item(path, Path.GetFileNameWithoutExtension(path), "MP4 recording", Glyph.Video),
+                Path.GetFileName(path))).ToArray();
         }
-        else list.ItemsSource = store.ReadAll().Select(entry => Item(entry, CaptureLabel.Of(entry.Mode),
-            entry.Created.ToLocalTime().ToString("g"), Glyph.Image)).ToArray();
+        else list.ItemsSource = store.ReadAll().Select(entry => Searchable(Item(entry, CaptureLabel.Of(entry.Mode),
+            entry.Created.ToLocalTime().ToString("g"), Glyph.Image), SearchText(entry))).ToArray();
+        ApplyFilter(old);
+    }
 
+    private ListViewItem Searchable(ListViewItem item, string text)
+    {
+        searchText[item] = text;
+        return item;
+    }
+
+    /// <summary>Hides rows instead of replacing the list, so typing never reloads thumbnails.</summary>
+    private void ApplyFilter(object? keep = null)
+    {
+        keep ??= Selected;
         var items = (ListViewItem[])list.ItemsSource;
-        count.Text = $"{items.Length} {(videoMode ? "recordings" : "screenshots")}";
-        list.SelectedItem = items.FirstOrDefault(item => Equals(item.Tag, old)) ?? items.FirstOrDefault();
-        if (items.Length == 0) _ = PreviewAsync();
+        var shown = items.Where(item =>
+        {
+            var match = Matches(searchText[item], search.Text);
+            item.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            return match;
+        }).ToArray();
+        var noun = videoMode ? "recordings" : "screenshots";
+        count.Text = shown.Length == items.Length ? $"{items.Length} {noun}" : $"{shown.Length} of {items.Length} {noun}";
+        var next = shown.FirstOrDefault(item => Equals(item.Tag, keep)) ?? shown.FirstOrDefault();
+        if (!ReferenceEquals(list.SelectedItem, next)) list.SelectedItem = next;
+        else if (next is null) _ = PreviewAsync();
+    }
+
+    /// <summary>Every space-separated term must appear, ignoring case.</summary>
+    internal static bool Matches(string text, string query) => query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .All(term => text.Contains(term, StringComparison.CurrentCultureIgnoreCase));
+
+    internal static string SearchText(CaptureEntry entry)
+    {
+        var local = entry.Created.ToLocalTime();
+        return $"{CaptureLabel.Of(entry.Mode)} {local:g} {local:yyyy-MM-dd} {local:MMMM} {entry.Width}x{entry.Height} {entry.Width} × {entry.Height}";
     }
 
     private static ListViewItem Item(object value, string name, string subtitle, Glyph icon)
@@ -235,7 +279,8 @@ internal sealed class HistoryWindow : Window
         preview.Source = null;
         status.Text = "";
         empty.Visibility = Visibility.Visible;
-        previewMessage.Text = selected is null ? "No captures in this view" : "Loading preview…";
+        previewMessage.Text = selected is not null ? "Loading preview…"
+            : search.Text.Trim().Length > 0 ? "No captures match your search" : "No captures in this view";
         detail.Text = selected switch
         {
             CaptureEntry entry => $"{CaptureLabel.Of(entry.Mode)}  ·  {entry.Width} × {entry.Height} px",

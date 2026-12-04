@@ -51,6 +51,16 @@ internal static class CaptureMathChecks
         if (shortcut[1] != new CaptureShortcut(1, 0x78) || CaptureShortcut.TryParse("Ctrl+F12", out _))
             throw new InvalidOperationException("Shortcut validation accepted an incorrect virtual key.");
         SpringChecks();
+        SearchChecks();
+    }
+
+    private static void SearchChecks()
+    {
+        var entry = new CaptureEntry("x.png", new DateTimeOffset(2026, 12, 4, 20, 0, 0, TimeSpan.Zero), "Window", 1280, 720);
+        var text = HistoryWindow.SearchText(entry);
+        if (!HistoryWindow.Matches(text, "") || !HistoryWindow.Matches(text, "  1280x720 ") ||
+            !HistoryWindow.Matches(text, "WINDOW 2026-12") || HistoryWindow.Matches(text, "window 1920"))
+            throw new InvalidOperationException("History search matched the wrong captures.");
     }
 
     /// <summary>The closed-form spring the whole motion system relies on for velocity hand-off.</summary>

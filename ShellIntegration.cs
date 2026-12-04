@@ -25,6 +25,8 @@ internal sealed class ShellIntegration : IDisposable
     private readonly bool ownsIcon;
     private bool disposed;
     private string[] bindings;
+    private const int EscapeId = 6;
+    private Action? escape;
     public List<string> UnavailableShortcuts { get; } = [];
     public bool TrayAvailable { get; private set; }
 
@@ -99,6 +101,22 @@ internal sealed class ShellIntegration : IDisposable
                 UnavailableShortcuts.Add(bindings[i]);
     }
 
+    /// <summary>Claims Esc system-wide until <see cref="ReleaseEscape"/>; false when another app already owns it.</summary>
+    public bool HoldEscape(Action pressed)
+    {
+        escape = pressed;
+        if (RegisterHotKey(hwnd, EscapeId, 0x4000, 0x1B)) return true;
+        escape = null;
+        return false;
+    }
+
+    public void ReleaseEscape()
+    {
+        if (escape is null) return;
+        escape = null;
+        UnregisterHotKey(hwnd, EscapeId);
+    }
+
     private void UnregisterBindings()
     {
         for (var i = 1; i <= 5; i++) UnregisterHotKey(hwnd, i);
@@ -141,6 +159,11 @@ internal sealed class ShellIntegration : IDisposable
         if (message == ActivateMessage)
         {
             execute(CaptureCommand.Toolbar);
+            return 0;
+        }
+        if (message == 0x0312 && wParam == EscapeId)
+        {
+            escape?.Invoke();
             return 0;
         }
         if (message == 0x0312 && wParam is >= 1 and <= 5)

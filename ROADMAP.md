@@ -46,7 +46,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | --- | --- | --- |
 | Region, window, display, repeat region | Verified 0.2.x | Window capture uses Windows.Graphics.Capture per HWND. |
 | Scrolling capture, vertical and horizontal | Verified 0.2.x (vertical), Unverified (horizontal) | Stitching logic is Automated. No automatic scrolling. |
-| Delayed capture | Verified 4 Dec | "Capture region after delay" in the command menu. The desktop freezes after 3, 5 or 10 s (Settings → Capture), then region selection starts. Measured with the 5 s default: toast after 1.4 s, selection overlay at 5.5 s, 600 × 360 capture from a 600 × 360 drag. After choosing 3 s in Settings and saving, `settings.json` held `Delay: 3` and the overlay appeared at 3.2 to 3.3 s. A 0.2.1 `settings.json` without the field loads with 5 s. No way to cancel the countdown yet. |
+| Delayed capture | Verified 4 Dec | "Capture region after delay" in the command menu. The desktop freezes after 3, 5 or 10 s (Settings → Capture), then region selection starts. Measured with the 5 s default: toast after 1.4 s, selection overlay at 5.5 s, 600 × 360 capture from a 600 × 360 drag. After choosing 3 s in Settings and saving, `settings.json` held `Delay: 3` and the overlay appeared at 3.2 to 3.3 s. A 0.2.1 `settings.json` without the field loads with 5 s. Esc cancels the countdown: the app claims Esc only while counting down, and the toast mentions Esc only when the claim succeeded. Verified: canceled toast, no overlay, no file, Esc free again afterwards. |
 | Multiple monitors | Verified 0.2.x on a second monitor | A selection cannot span monitors. Mixed DPI is untested. |
 | High DPI | Unverified | Manifest is PerMonitorV2. 125 % and 150 % untested. |
 | Configurable shortcuts | Verified 0.2.x | Five global shortcuts. Parsing is Automated. |
@@ -93,7 +93,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | Persistent screenshot and recording lists with thumbnails | Verified 0.2.x |
 | Open, copy, save, pin | Verified 0.2.x |
 | Delete to Recycle Bin | Fixed and verified 4 Dec (was permanent deletion). History → Delete screenshot → Delete moved the file to the Recycle Bin. |
-| Search and filtering | Missing → M2 |
+| Search and filtering | Verified 4 Dec | Search box above the list (Ctrl+F). Every term must match the type, local date, ISO date, month or size. With 13 captures, "600x360" and "region 600" each left 8 rows, "zzz" showed "No captures match your search". Matching is covered by `--self-check`. |
 | Retention settings | Missing → M3 |
 | Obsidian vault export and Markdown links | Missing → M4 |
 | Settings: Appearance, Capture, Quick Access, Shortcuts, About | Verified 0.2.x |
@@ -114,7 +114,8 @@ Each milestone ends with a Debug build, `--self-check`, a live check of the chan
 ### M2 · Small capture gaps
 
 - Done 4 Dec: delete from Quick Access, Recycle Bin fix for History, delayed region capture.
-- Next: search History by date, mode and size; cancel a delayed capture; delayed window and display capture.
+- Done 4 Dec: History search, Esc to cancel a delayed capture.
+- Next: delayed window and display capture.
 
 ### M3 · Recording and editor parity
 
