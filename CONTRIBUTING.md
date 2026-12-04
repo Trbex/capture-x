@@ -1,5 +1,7 @@
 # Contributing to REAL Capture X
 
+REAL Capture X is licensed under [GPL-3.0-only](LICENSE). By submitting a contribution you agree that it is licensed under the same terms, and you confirm that you have the right to submit it. Do not copy code whose license is incompatible with GPLv3. Add new third-party components to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) with their license. New C# files start with the same two-line `SPDX-License-Identifier` and copyright header as the existing ones.
+
 A good capture bug report describes what you selected and what reached the clipboard, file or preview. Include the app version from **Settings → About**, the Windows build from `winver`, and the scaling percentage for each involved display. For recording problems, include the selected sources and the kind of device you used.
 
 Use the [issue forms](https://github.com/Trbex/capture-x/issues/new/choose) for bugs and feature requests. Use synthetic screenshots or recordings when illustrating an issue. For sensitive reports, follow the [security policy](SECURITY.md).

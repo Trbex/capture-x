@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using System.Globalization;
 using System.Text.Json;
 using Windows.Storage.Streams;

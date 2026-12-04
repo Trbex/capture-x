@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -130,7 +133,16 @@ internal sealed class SettingsWindow : Window
             {
                 Directory.CreateDirectory(CaptureStore.Root);
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{CaptureStore.Root}\"") { UseShellExecute = true });
-            }, Glyph.Image, ButtonTone.Raised))));
+            }, Glyph.Image, ButtonTone.Raised)),
+            Row("License", "GNU General Public License version 3. REAL Capture X comes with absolutely no warranty.",
+                Appearance.Action("View license", () =>
+                {
+                    var license = Path.Combine(AppContext.BaseDirectory, "LICENSE");
+                    if (File.Exists(license))
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe", $"\"{license}\"") { UseShellExecute = true });
+                    else ToastWindow.Show("License file missing", "Read it at github.com/Trbex/capture-x.", Glyph.Close);
+                }, Glyph.Text, ButtonTone.Raised)),
+            Row("Copyright", null, Appearance.Label("© 2026 REALTRBEX", 13, Appearance.Muted))));
 
         AddCategory("Appearance", Glyph.Image, appearance);
         AddCategory("Capture", Glyph.Region, capture);

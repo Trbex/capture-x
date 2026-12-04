@@ -125,7 +125,7 @@ jobs:
             'NAudio.Core.dll', 'NAudio.Wasapi.dll',
             'Assets\tessdata\eng.traineddata', 'Assets\tessdata\ces.traineddata', 'Assets\tessdata\LICENSE',
             'Assets\Licenses\Leptonica.txt', 'Assets\Licenses\NAudio.txt',
-            'THIRD-PARTY-NOTICES.md'
+            'THIRD-PARTY-NOTICES.md', 'LICENSE'
           )
           $missing = $required | Where-Object { -not (Test-Path (Join-Path $root $_)) }
           if ($missing) {
@@ -145,7 +145,7 @@ jobs:
           7z a -tzip -mx=7 $zip ".\$env:PUBLISH_DIR\*" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "7-Zip failed with exit code $LASTEXITCODE" }
           $listing = 7z l -ba -slt $zip | Select-String '^Path = ' | ForEach-Object { $_.Line.Substring(7) }
-          foreach ($entry in 'RealCaptureX.exe', 'RealCaptureX.pri', 'Assets\tessdata\eng.traineddata', 'x64\tesseract50.dll') {
+          foreach ($entry in 'RealCaptureX.exe', 'RealCaptureX.pri', 'Assets\tessdata\eng.traineddata', 'x64\tesseract50.dll', 'LICENSE') {
             if ($listing -notcontains $entry) { throw "ZIP is missing $entry" }
           }
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()

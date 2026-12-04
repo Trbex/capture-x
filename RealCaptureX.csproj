@@ -9,6 +9,7 @@
     <AssemblyName>RealCaptureX</AssemblyName>
     <Product>REAL Capture X</Product>
     <Version>0.2.1</Version>
+    <Copyright>Copyright © 2026 REALTRBEX. Licensed under GPL-3.0-only.</Copyright>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
@@ -29,6 +30,7 @@
     <None Update="Assets\tessdata\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Assets\Licenses\*" CopyToPublishDirectory="PreserveNewest" />
     <None Update="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="CopyWinUIResourceIndex" AfterTargets="Publish" Condition="'$(WindowsPackageType)' == 'None'">
     <!-- The unpackaged publish pipeline omits the PRI used to locate embedded WinUI markup. -->

@@ -97,4 +97,12 @@ dotnet publish RealCaptureX.csproj -c Release -r win-x64 --self-contained -o art
 
 OpenAI Codex contributed to the original application and the 0.2.0 redesign. Claude developed the glass surfaces and motion system, captured the product demos and fixed the two regressions in 0.2.1. [OpenAI Codex on GitHub](https://github.com/codex)
 
-[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+## License
+
+Copyright © 2026 REALTRBEX.
+
+REAL Capture X is free software: you can redistribute it and modify it under the terms of the [GNU General Public License version 3](LICENSE) as published by the Free Software Foundation (GPL-3.0-only). It is distributed in the hope that it will be useful, but **without any warranty**, without even the implied warranty of merchantability or fitness for a particular purpose.
+
+The name REAL Capture X and its logo are not covered by the GPL. Modified builds must use a different name and icon; see the [trademark and branding policy](TRADEMARKS.md). The portable build also contains Microsoft runtime components under their own terms, listed in the [third-party notices](THIRD-PARTY-NOTICES.md).
+
+[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Trademarks](TRADEMARKS.md)

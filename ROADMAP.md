@@ -16,7 +16,7 @@ Every row says what kind of evidence stands behind it. Source code alone never c
 
 ## Release blockers
 
-1. **No project license.** The repository has third-party notices but no `LICENSE` file, so it is not yet open source. The owner must choose one.
+1. **License.** Resolved 4 Dec: GPL-3.0-only, copyright REALTRBEX, with a [trademark policy](TRADEMARKS.md). Still open: the portable build ships Microsoft runtime binaries under non-free terms (Windows App SDK, Windows ML, Win2D binaries). Redistribution under the GPL needs the section 7 additional permission drafted in [docs/legal](docs/legal/GPL-ADDITIONAL-PERMISSION-PROPOSED.md), which only the copyright holder can adopt. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 2. **No macOS application.** [REAL-Capture-X-macOS](https://github.com/Trbex/REAL-Capture-X-macOS) is private and contains Phase 0 research only: an environment report from the MacBook Air 2017 target (macOS 13.7.8, Intel HD 6000, hardware H.264 but no HEVC), a compatibility study and a feature-parity matrix. There is no Swift source. Command Line Tools 14.3.1 cannot run `swift build`, so Phase 1 needs Xcode 15.2 on that Mac. A Windows machine cannot build, sign or test the macOS app. Its own roadmap lives in that repository's `docs/ROADMAP.md`.
 3. **Release builds kept no crash record.** Diagnostics were compiled out of Release, so a user's crash left only an Application Event Log entry. Fixed in M1.
 4. **The self-check never ran in CI.** Fixed in M1. The new CI steps passed when run locally; they have not run on GitHub yet.
