@@ -90,7 +90,8 @@ internal sealed class HistoryWindow : Window
         find.Invoked += (_, e) => { search.Focus(FocusState.Keyboard); e.Handled = true; };
         root.KeyboardAccelerators.Add(find);
         root.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
-        ToolTipService.SetToolTip(search, "Search history (Ctrl+F)");
+        // No tooltip: WinUI opens it on keyboard focus, so every Ctrl+F covered the window title.
+        AutomationProperties.SetAcceleratorKey(search, "Ctrl+F");
         var library = new Grid();
         library.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         library.RowDefinitions.Add(new RowDefinition());
@@ -295,7 +296,7 @@ internal sealed class HistoryWindow : Window
         status.Text = "";
         empty.Visibility = Visibility.Visible;
         previewMessage.Text = selected is not null ? "Loading preview…"
-            : search.Text.Trim().Length > 0 ? "No captures match your search" : "No captures in this view";
+            : search.Text.Trim().Length > 0 && list.ItemsSource is ListViewItem[] { Length: > 0 } ? "No captures match your search" : "No captures in this view";
         detail.Text = selected switch
         {
             CaptureEntry entry => $"{CaptureLabel.Of(entry.Mode)}  ·  {entry.Width} × {entry.Height} px",
