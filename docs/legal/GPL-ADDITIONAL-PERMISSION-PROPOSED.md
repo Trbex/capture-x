@@ -6,7 +6,7 @@
 
 The portable Windows build is self-contained. Next to the GPL-licensed REAL Capture X code it ships Microsoft binaries that are distributed under Microsoft license terms, not under a free software license (see [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md)). They are not "System Libraries" in the GPL's sense, because they are not part of Windows itself.
 
-Without an additional permission, a recipient who conveys the binary cannot provide Corresponding Source for those components, so redistributing the portable build would not comply with the GPL. The copyright holder can remove that conflict with a section 7 additional permission. The text below follows the template the Free Software Foundation recommends for linking exceptions.
+Without an additional permission, a recipient who conveys the binary cannot provide Corresponding Source for those components, so redistributing the portable build would not comply with the GPL. The copyright holder can remove that conflict with a section 7 additional permission. The text below adapts the linking-exception template in the Free Software Foundation's GPL FAQ. The template's optional last sentence requires the library's source to be included; these Microsoft libraries have no public source for their binaries, so the adaptation says the opposite.
 
 ## Proposed text
 
@@ -19,6 +19,10 @@ Without an additional permission, a recipient who conveys the binary cannot prov
 1. Add the proposed text, without the quote markers, below a short heading at the end of the README license section and in a new `LICENSE-EXCEPTION` file. Leave `LICENSE` verbatim.
 2. Ship `LICENSE-EXCEPTION` with the portable build and add it to the CI file check.
 3. Add a sentence to CONTRIBUTING saying that contributions are accepted under the GPL with this permission.
+
+## Open items beyond the GPL
+
+The permission only settles the GPL side. The Windows App SDK license terms set their own conditions for anyone who distributes its redistributable files (sections 3(b) and 3(c) of the package `license.txt`), including terms that protect Microsoft and restrictions on combining the code with copyleft licenses. Whether shipping them next to GPL code meets those conditions needs a separate review.
 
 ## Reducing the need for it
 

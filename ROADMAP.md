@@ -93,7 +93,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | Persistent screenshot and recording lists with thumbnails | Verified 0.2.x |
 | Open, copy, save, pin | Verified 0.2.x |
 | Delete to Recycle Bin | Fixed and verified 4 Dec (was permanent deletion). History → Delete screenshot → Delete moved the file to the Recycle Bin. |
-| Search and filtering | Verified 4 Dec | Search box above the list (Ctrl+F). Every term must match the type, local date, ISO date, month or size. With 13 captures, "600x360" and "region 600" each left 8 rows, "zzz" showed "No captures match your search". Matching is covered by `--self-check`. |
+| Search and filtering | Verified 4 Dec | Search box above the list (Ctrl+F). Every term must match the type, local date, ISO date, month or size. With 13 captures, "600x360" and "region 600" each left 8 rows, "zzz" showed "No captures match your search". Under a filter, Up, Down, Home and End skip hidden rows (checked through UI Automation). Checked in light and dark themes. Matching is covered by `--self-check`. |
 | Retention settings | Missing → M3 |
 | Obsidian vault export and Markdown links | Missing → M4 |
 | Settings: Appearance, Capture, Quick Access, Shortcuts, About | Verified 0.2.x |

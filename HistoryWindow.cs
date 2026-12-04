@@ -67,7 +67,22 @@ internal sealed class HistoryWindow : Window
         split.ColumnDefinitions.Add(new ColumnDefinition());
         AutomationProperties.SetName(list, "Captures");
         list.Padding = new Thickness(4);
-        list.SelectionChanged += async (_, _) => await PreviewAsync();
+        list.SelectionChanged += async (_, e) =>
+        {
+            // Keyboard navigation can land on a row the search hides; continue to the next visible row the same way.
+            if (list.SelectedItem is ListViewItem { Visibility: Visibility.Collapsed } hidden)
+            {
+                var items = (ListViewItem[])list.ItemsSource;
+                var at = Array.IndexOf(items, hidden);
+                var from = e.RemovedItems.FirstOrDefault() is ListViewItem previous ? Array.IndexOf(items, previous) : -1;
+                var below = items.Skip(at);
+                var above = items.Take(at).Reverse();
+                list.SelectedItem = (from > at ? above.Concat(below) : below.Concat(above))
+                    .FirstOrDefault(item => item.Visibility == Visibility.Visible);
+                return;
+            }
+            await PreviewAsync();
+        };
         list.DoubleTapped += async (_, _) => await OpenSelectedAsync();
         AutomationProperties.SetName(search, "Search captures");
         search.TextChanged += (_, _) => ApplyFilter();

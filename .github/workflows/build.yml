@@ -125,7 +125,7 @@ jobs:
             'NAudio.Core.dll', 'NAudio.Wasapi.dll',
             'Assets\tessdata\eng.traineddata', 'Assets\tessdata\ces.traineddata', 'Assets\tessdata\LICENSE',
             'Assets\Licenses\Leptonica.txt', 'Assets\Licenses\NAudio.txt',
-            'THIRD-PARTY-NOTICES.md', 'LICENSE'
+            'THIRD-PARTY-NOTICES.md', 'LICENSE', 'TRADEMARKS.md'
           )
           $missing = $required | Where-Object { -not (Test-Path (Join-Path $root $_)) }
           if ($missing) {

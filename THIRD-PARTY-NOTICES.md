@@ -2,7 +2,7 @@
 
 REAL Capture X is licensed under the [GNU General Public License version 3 only](LICENSE) (GPL-3.0-only). Copyright © 2026 REALTRBEX.
 
-The portable Windows build is self-contained, so it ships the components below next to the application. The license column shows the terms each package declares in its NuGet metadata or license file, as read on 4 December 2026 from the packages restored for version 0.2.1.
+The portable Windows build is self-contained, so it ships the components below next to the application. The license column shows the terms each package declares in its NuGet metadata or license file, as read on 4 December 2026 from the packages restored for version 0.2.1. The .NET runtime row is taken from the dotnet/runtime repository and was not re-read from the shipped files.
 
 ## Free and open-source components
 
@@ -21,7 +21,7 @@ These licenses are compatible with GPLv3: MIT and BSD-style terms are permissive
 
 ## Components under Microsoft license terms
 
-These binaries are redistributable under Microsoft's terms but are not free software. They are not part of Windows itself, so the GPL's System Library exception does not cover them. Distributing them with GPL code needs the additional permission described in [docs/legal/GPL-ADDITIONAL-PERMISSION-PROPOSED.md](docs/legal/GPL-ADDITIONAL-PERMISSION-PROPOSED.md), which has **not been adopted yet**.
+These binaries are redistributable under Microsoft's terms but are not free software. They are not part of Windows itself, so the GPL's System Library exception does not cover them. Distributing them with GPL code needs the additional permission described in [GPL-ADDITIONAL-PERMISSION-PROPOSED.md](https://github.com/Trbex/capture-x/blob/main/docs/legal/GPL-ADDITIONAL-PERMISSION-PROPOSED.md), which has **not been adopted yet**.
 
 | Component | Files in the portable build | Terms |
 | --- | --- | --- |
