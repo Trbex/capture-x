@@ -29,19 +29,16 @@ public static class Program
 /// </summary>
 internal sealed class LoggedContext(DispatcherQueue queue) : SynchronizationContext
 {
-    public override void Post(SendOrPostCallback callback, object? state)
+    // Like DispatcherQueueSynchronizationContext, a post after the dispatcher shut down (app exit) is dropped.
+    public override void Post(SendOrPostCallback callback, object? state) => queue.TryEnqueue(() =>
     {
-        if (!queue.TryEnqueue(() =>
-            {
-                try { callback(state); }
-                catch (Exception ex)
-                {
-                    CrashLog.Write("Unhandled UI exception", ex);
-                    throw;
-                }
-            }))
-            throw new InvalidOperationException("The UI dispatcher has shut down.");
-    }
+        try { callback(state); }
+        catch (Exception ex)
+        {
+            CrashLog.Write("Unhandled UI exception", ex);
+            throw;
+        }
+    });
 
     public override void Send(SendOrPostCallback callback, object? state) =>
         throw new NotSupportedException("Synchronous dispatch to the UI thread is not supported.");

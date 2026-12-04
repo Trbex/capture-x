@@ -34,7 +34,7 @@ Every row says what kind of evidence stands behind it. Source code alone never c
 | Vulnerable NuGet packages, including transitive | None reported |
 | Outdated packages | NAudio.Wasapi 2.2.1 → 3.3.0 available (major version, not adopted) |
 | DPI awareness | `PerMonitorV2` in `app.manifest` |
-| Crash events in the Application log | Ten `0xc000027b` events between 25 and 26 Nov from 0.1.0 and 0.2.0 dev builds, all matching bugs fixed before 0.2.1. No crash events recorded since 26 Nov. |
+| Crash events in the Application log | Ten `0xc000027b` events between 25 and 26 Nov from 0.1.0 and 0.2.0 dev builds, all matching bugs fixed before 0.2.1. No crash events from normal use since 26 Nov. The two `0xc000027b` events on 4 Dec are the deliberate crash-log tests. |
 
 Release build, same machine, real profile, read only: main window after 1.2 s (measured until `MainWindowHandle` is set, so not directly comparable with the Debug figure), 0.00 % idle CPU, 156 MB working set, 119 MB private bytes. All 26 files required by CI were present.
 
@@ -46,7 +46,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | --- | --- | --- |
 | Region, window, display, repeat region | Verified 0.2.x | Window capture uses Windows.Graphics.Capture per HWND. |
 | Scrolling capture, vertical and horizontal | Verified 0.2.x (vertical), Unverified (horizontal) | Stitching logic is Automated. No automatic scrolling. |
-| Delayed capture | Verified 4 Dec | "Capture region after delay" in the command menu. The desktop freezes after 3, 5 or 10 s (Settings → Capture), then region selection starts. Measured: toast after 1.4 s, selection overlay at 5.5 s, 600 × 360 capture from a 600 × 360 drag. No way to cancel the countdown yet. |
+| Delayed capture | Verified 4 Dec | "Capture region after delay" in the command menu. The desktop freezes after 3, 5 or 10 s (Settings → Capture), then region selection starts. Measured with the 5 s default: toast after 1.4 s, selection overlay at 5.5 s, 600 × 360 capture from a 600 × 360 drag. After choosing 3 s in Settings and saving, `settings.json` held `Delay: 3` and the overlay appeared at 3.2 to 3.3 s. A 0.2.1 `settings.json` without the field loads with 5 s. No way to cancel the countdown yet. |
 | Multiple monitors | Verified 0.2.x on a second monitor | A selection cannot span monitors. Mixed DPI is untested. |
 | High DPI | Unverified | Manifest is PerMonitorV2. 125 % and 150 % untested. |
 | Configurable shortcuts | Verified 0.2.x | Five global shortcuts. Parsing is Automated. |
@@ -58,7 +58,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Animated preview, copy, save, pin, open editor, drag out | Verified 0.2.x | Spring motion rewritten in PR #4. |
-| Delete | Verified 4 Dec | More actions → Move to Recycle Bin. The next capture is shown, or the card closes when none remain. |
+| Delete | Verified 4 Dec | More actions → Move to Recycle Bin. With more captures the next one is shown; deleting the last one closed the card. |
 | Several captures at once | Partial | One card with back and forward browsing, not a stack. → M3 |
 | Position and timeout | Verified 0.2.x | Four corners, 0 to 600 s. |
 
@@ -92,7 +92,7 @@ Release build, same machine, real profile, read only: main window after 1.2 s (m
 | --- | --- |
 | Persistent screenshot and recording lists with thumbnails | Verified 0.2.x |
 | Open, copy, save, pin | Verified 0.2.x |
-| Delete to Recycle Bin | Fixed 4 Dec (was permanent deletion). Shares the verified Quick Access code path; the History dialog itself was not re-run. |
+| Delete to Recycle Bin | Fixed and verified 4 Dec (was permanent deletion). History → Delete screenshot → Delete moved the file to the Recycle Bin. |
 | Search and filtering | Missing → M2 |
 | Retention settings | Missing → M3 |
 | Obsidian vault export and Markdown links | Missing → M4 |
@@ -106,7 +106,7 @@ Each milestone ends with a Debug build, `--self-check`, a live check of the chan
 ### M1 · Reliability foundation (done 4 Dec)
 
 - Write a crash log in Release builds: unhandled UI, background and unobserved task exceptions go to `%LOCALAPPDATA%\REAL Capture X\crash.log`. Errors are recorded, never swallowed.
-  Exceptions escaping async continuations never reach `Application.UnhandledException` (CsWinRT reports them straight to Windows), so the UI thread runs a logging `SynchronizationContext`. Verified in a Release build: a forced async exception was written to `crash.log` and the process still terminated with `0xC000027B`. Callbacks queued directly with `DispatcherQueue.TryEnqueue` are not covered.
+  Exceptions escaping async continuations never reach `Application.UnhandledException` (CsWinRT reports them straight to Windows), so the UI thread runs a logging `SynchronizationContext`. Verified in a Release build: a forced async exception was written to `crash.log` and the process still terminated with `0xC000027B`. Callbacks queued directly with `DispatcherQueue.TryEnqueue` are not covered. Quit from the full menu exited with code 0, wrote no `crash.log` and logged no crash event.
 - Make `--self-check` report failure through its exit code, and run it in CI. It now runs from `Program.Main` before XAML starts. A deliberately broken assertion returned exit code 1 with the message on stderr.
 - Add a vulnerable-package check to CI.
 - Write this roadmap.
