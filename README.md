@@ -91,14 +91,24 @@ dotnet publish RealCaptureX.csproj -c Release -r win-x64 --self-contained -o art
 
 ## Roadmap
 
-- Test selection and preview placement across monitors with different scaling factors and on HDR displays.
-- Exercise longer recordings with physical microphones, system audio and webcam inputs.
-- Explore automatic scrolling and improve stitching on pages with fixed headers.
-
-The [implementation and verification notes](PROGRESS.md) track these items alongside the results available today.
+[ROADMAP.md](ROADMAP.md) lists what works, how each feature was verified and what is planned for 1.0. The [implementation and verification notes](PROGRESS.md) record earlier test results.
 
 ## Project
 
 OpenAI Codex contributed to the original application and the 0.2.0 redesign. Claude developed the glass surfaces and motion system, captured the product demos and fixed the two regressions in 0.2.1. [OpenAI Codex on GitHub](https://github.com/codex)
 
-[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+## License
+
+Copyright © 2026 REALTRBEX.
+
+REAL Capture X is free software: you can redistribute it and modify it under the terms of the [GNU General Public License version 3](LICENSE) as published by the Free Software Foundation (GPL-3.0-only). It is distributed in the hope that it will be useful, but **without any warranty**, without even the implied warranty of merchantability or fitness for a particular purpose.
+
+The name REAL Capture X and its logo are not covered by the GPL. Modified builds must use a different name and icon; see the [trademark and branding policy](TRADEMARKS.md). The portable build also contains Microsoft runtime components under their own terms, listed in the [third-party notices](THIRD-PARTY-NOTICES.md).
+
+### Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with the Microsoft Windows App SDK, Win2D, the Windows ML runtime, the Microsoft Edge WebView2 SDK or the Windows SDK projection for .NET (or modified versions of those libraries), containing parts covered by the terms of their Microsoft license terms, the licensors of this Program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination need not include the source code for the parts of those libraries used.
+
+The same text is in [LICENSE-EXCEPTION](LICENSE-EXCEPTION). [Why it exists](docs/legal/GPL-ADDITIONAL-PERMISSION.md).
+
+[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Trademarks](TRADEMARKS.md)

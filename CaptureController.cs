@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
@@ -31,7 +34,7 @@ internal sealed class CaptureController
     {
         tray = new TrayMenuWindow(Queue);
         toolbar = new ToolbarWindow(Queue, HideToolbar, ShowCommandMenu);
-        quick = new QuickAccessWindow(OpenAsync, CopyAsync, SaveAsync, PinAsync, RecognizeAsync,
+        quick = new QuickAccessWindow(OpenAsync, CopyAsync, SaveAsync, PinAsync, RecognizeAsync, DeleteAsync,
             delta => _ = BrowseOverlayAsync(delta), DismissOverlay);
         toolbar.AppWindow.Closing += (_, e) =>
         {
@@ -125,6 +128,27 @@ internal sealed class CaptureController
             toolbar.HideNow();
             quick.HideNow();
             ToastWindow.HideNow();
+            if (command == CaptureCommand.TimedRegion)
+            {
+                // The desktop is frozen only after the delay, so menus and hover states opened meanwhile are kept.
+                using var countdown = new CancellationTokenSource();
+                var escapable = shell?.HoldEscape(countdown.Cancel) == true;
+                ToastWindow.Show($"Capturing in {settings.Delay} seconds",
+                    escapable ? "Set up the screen. Press Esc to cancel." : "Set up the screen, then select a region.", Glyph.Timer);
+                try { await Task.Delay(TimeSpan.FromSeconds(settings.Delay), countdown.Token); }
+                catch (OperationCanceledException)
+                {
+                    ToastWindow.Show("Timed capture canceled", null, Glyph.Close);
+                    if (wasVisible) ShowToolbar();
+                    if (previewWasVisible) await ShowOverlayAsync(animate: false);
+                    return;
+                }
+                finally { shell?.ReleaseEscape(); }
+                ToastWindow.HideNow();
+                monitor = NativeWindow.CursorMonitor();
+                bounds = NativeWindow.GetMonitor(monitor).Bounds;
+                command = CaptureCommand.Region;
+            }
             await Task.Run(NativeWindow.DwmFlush);
             if (command == CaptureCommand.RecordDisplay)
             {
@@ -197,11 +221,18 @@ internal sealed class CaptureController
                 return;
             }
 
-            var entry = await store.AddAsync(frame, command.ToString());
+            // The preview appears straight from the captured pixels while the PNG is still being written.
+            var mode = command.ToString();
+            var saving = Task.Run(() => store.AddAsync(frame, mode));
+            overlayMonitor = monitor;
+            var corner = settings.Corner;
+            var preview = settings.ShowPreview
+                ? quick.DisplayFreshAsync(frame, saving, monitor, captures.Count + 1, settings.Timeout, corner % 2, corner < 2 ? 1 : 0)
+                : Task.CompletedTask;
+            var entry = await saving;
             captures = new[] { entry }.Concat(captures).ToArray();
             overlayIndex = 0;
-            overlayMonitor = monitor;
-            if (settings.ShowPreview) await ShowOverlayAsync(animate: true);
+            await preview;
             if (settings.AutoCopy)
             {
                 await CopyAsync(entry);
@@ -336,6 +367,22 @@ internal sealed class CaptureController
     {
         var text = await TextRecognition.CopyAsync(await File.ReadAllBytesAsync(capture.Path));
         if (text.Length == 0) throw new InvalidOperationException("No text detected in this screenshot.");
+    }
+
+    /// <summary>Recycle Bin, not permanent deletion, so a slip is recoverable without a confirmation prompt.</summary>
+    private async Task DeleteAsync(CaptureEntry capture)
+    {
+        CaptureStore.Recycle(capture.Path);
+        captures = store.ReadAll();
+        historyWindow?.Refresh();
+        ToastWindow.Show("Moved to Recycle Bin", capture.Name, Glyph.Trash);
+        if (captures.Count == 0)
+        {
+            await quick.DismissAsync();
+            return;
+        }
+        overlayIndex = Math.Min(overlayIndex, captures.Count - 1);
+        await ShowOverlayAsync(animate: false);
     }
 
     private Task SaveAsync(CaptureEntry capture) => SaveAsync(capture, quick);

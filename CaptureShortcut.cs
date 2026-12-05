@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 namespace RealCaptureX;
 
 internal readonly record struct CaptureShortcut(uint Modifiers, uint Key)

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -76,6 +79,12 @@ internal sealed class SettingsWindow : Window
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact
         };
         AutomationProperties.SetName(timeout, "Hide after seconds");
+        var delay = new ComboBox
+        {
+            ItemsSource = CaptureSettings.Delays.Select(seconds => $"{seconds} seconds").ToArray(),
+            SelectedIndex = Array.IndexOf(CaptureSettings.Delays, initial.Delay), MinWidth = 150
+        };
+        AutomationProperties.SetName(delay, "Delay before a timed capture");
         var shortcuts = new[] { "Capture region", "Capture window", "Capture display", "Open toolbar", "Restore Quick Access" };
         var keys = shortcuts.Select((label, index) =>
         {
@@ -98,11 +107,13 @@ internal sealed class SettingsWindow : Window
         appearance.Children.Add(swatches);
         appearance.Children.Add(Group(
             Row("Window translucency", "Use a subtle blur and transparency on supported systems.", translucent),
-            Row("Reduce motion", "Shorten animations. Windows animation settings are always respected.", motion)));
+            Row("Reduce motion", "Replace movement with gentle fades. Windows animation settings are always respected.", motion)));
         UpdateThemeChoices();
 
         var capture = Page("Capture", "How screenshots are taken.");
-        capture.Children.Add(Group(Row("Include pointer in screenshots", "Adds the mouse pointer to region, window and display captures.", cursor)));
+        capture.Children.Add(Group(
+            Row("Include pointer in screenshots", "Adds the mouse pointer to region, window and display captures.", cursor),
+            Row("Delay before a timed capture", "Used by Capture region after delay.", delay)));
 
         var quick = Page("Quick Access", "The floating preview shown after every capture.");
         quick.Children.Add(Group(
@@ -122,7 +133,16 @@ internal sealed class SettingsWindow : Window
             {
                 Directory.CreateDirectory(CaptureStore.Root);
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{CaptureStore.Root}\"") { UseShellExecute = true });
-            }, Glyph.Image, ButtonTone.Raised))));
+            }, Glyph.Image, ButtonTone.Raised)),
+            Row("License", "GNU General Public License version 3. REAL Capture X comes with absolutely no warranty.",
+                Appearance.Action("View license", () =>
+                {
+                    var license = Path.Combine(AppContext.BaseDirectory, "LICENSE");
+                    if (File.Exists(license))
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe", $"\"{license}\"") { UseShellExecute = true });
+                    else ToastWindow.Show("License file missing", "Read it at github.com/Trbex/capture-x.", Glyph.Close);
+                }, Glyph.Text, ButtonTone.Raised)),
+            Row("Copyright", null, Appearance.Label("© 2026 REALTRBEX", 13, Appearance.Muted))));
 
         AddCategory("Appearance", Glyph.Image, appearance);
         AddCategory("Capture", Glyph.Region, capture);
@@ -153,7 +173,8 @@ internal sealed class SettingsWindow : Window
                     Shortcuts = keys.Select(key => key.Text.Trim()).ToArray(),
                     Theme = theme,
                     Translucency = translucency,
-                    ReduceMotion = reduceMotion
+                    ReduceMotion = reduceMotion,
+                    Delay = CaptureSettings.Delays[Math.Max(0, delay.SelectedIndex)]
                 });
                 savedTheme = theme;
                 savedTranslucency = translucency;
@@ -172,6 +193,7 @@ internal sealed class SettingsWindow : Window
             autoCopy.IsOn = defaults.AutoCopy;
             corner.SelectedIndex = defaults.Corner;
             timeout.Value = defaults.Timeout;
+            delay.SelectedIndex = Array.IndexOf(CaptureSettings.Delays, defaults.Delay);
             for (var i = 0; i < keys.Length; i++) keys[i].Text = defaults.KeyBindings[i];
             translucent.IsOn = defaults.Translucency;
             motion.IsOn = defaults.ReduceMotion;

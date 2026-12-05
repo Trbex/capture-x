@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
@@ -13,7 +16,7 @@ internal enum Glyph
     Repeat, Scroll, HorizontalScroll, Studio, Power, Arrow, Box, Oval, Pen, Highlight, Redact, Text,
     Step, Crop, Undo, Redo, Background, Back, Next, Scale, Grip, Sun, Moon, System, Mic, Audio,
     Cursor, Zoom, Stop, Trash, Image, Play, Pause, Keyboard, ChevronDown, Gear, ClearFill,
-    Pixelate, Plus, Minus, Fit, Select
+    Pixelate, Plus, Minus, Fit, Select, Timer
 }
 
 internal static class Symbols
@@ -82,6 +85,7 @@ internal static class Symbols
         Glyph.Cursor => "M5 3.5 L19 13 L13 14 L10 20 Z",
         Glyph.Zoom => "M18 10.5 A7 7 0 1 0 4 10.5 A7 7 0 1 0 18 10.5 M16 16 L21 21 M8 10.5 H14 M11 7.5 V13.5",
         Glyph.Stop => "M7 6 H17 Q18 6 18 7 V17 Q18 18 17 18 H7 Q6 18 6 17 V7 Q6 6 7 6 Z",
+        Glyph.Timer => "M19.5 13 A7.5 7.5 0 1 0 4.5 13 A7.5 7.5 0 1 0 19.5 13 M12 9 V13 L14.5 15 M9.5 2.5 H14.5 M12 2.5 V5.5",
         Glyph.Trash => "M4.5 7 H19.5 M9 7 V4 H15 V7 M6.5 7 L7.5 20 H16.5 L17.5 7 M10.5 10.5 V16.5 M13.5 10.5 V16.5",
         Glyph.Image => "M5 4.5 H19 Q21 4.5 21 6 V18 Q21 19.5 19 19.5 H5 Q3 19.5 3 18 V6 Q3 4.5 5 4.5 Z M3 16 L8.5 11 L13 15 L16 12 L21 16.5 M16.8 8.4 A1 1 0 1 0 14.8 8.4 A1 1 0 1 0 16.8 8.4",
         Glyph.Play => "M8 4.5 L19 12 L8 19.5 Z",

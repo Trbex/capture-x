@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -174,7 +177,7 @@ internal sealed class RecordingWindow : Window
     {
         Place(compact: false);
         Activate();
-        glass.Enter(rise: -10);
+        glass.Enter(rise: -10, origin: new Vector2(compactOrigin, 0));
         return result.Task;
     }
 
@@ -183,6 +186,9 @@ internal sealed class RecordingWindow : Window
         await glass.ExitAsync(drop: -8);
         if (!closed) Close();
     }
+
+    /// <summary>The setup panel hangs from the top-right corner of the display, so it grows from there.</summary>
+    private const float compactOrigin = 1f;
 
     private void Place(bool compact) => NativeWindow.Place(this, monitor,
         GlassSurface.Outer(compact ? CapsuleWidth : SetupWidth), GlassSurface.Outer(compact ? CapsuleHeight : SetupHeight),
@@ -223,7 +229,8 @@ internal sealed class RecordingWindow : Window
         glass.Panel.CornerRadius = new CornerRadius(compact ? CapsuleHeight / 2.0 : 16);
         glass.Backdrop.SetRadius(compact ? CapsuleHeight / 2.0 : 16);
         Place(compact);
-        glass.Enter(rise: -8);
+        // The setup panel condenses into the capsule at the top edge: it pops from the top, not the centre.
+        glass.Enter(rise: -8, fromScale: .92f, spec: SpringSpec.Snappy, origin: new Vector2(.5f, 0));
         Pulse(compact);
     }
 
@@ -254,10 +261,15 @@ internal sealed class RecordingWindow : Window
             if (!QaMode.Inspect)
 #endif
                 NativeWindow.ExcludeFromCapture(this);
+            var clicks = On("Smart zoom on clicks") ? new List<ClickMark>() : null;
             await ScreenRecorder.RecordAsync(monitor, area, pending, On("Show pointer"),
-                On("Smart zoom on clicks"), audio, cameraSource, stop.Token);
+                clicks, audio, cameraSource, stop.Token);
             var path = Path.Combine(destination, $"Recording {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}.mp4");
             File.Move(pending, path);
+            // The recording is already safe; losing the click sidecar only means the Studio starts with a manual target.
+            if (clicks is { Count: > 0 })
+                try { ClickSidecar.Save(path, clicks); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             result.TrySetResult(path);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { }

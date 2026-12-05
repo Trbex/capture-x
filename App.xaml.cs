@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.UI.Xaml;
 
 namespace RealCaptureX;
@@ -16,19 +19,15 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        UnhandledException += (_, e) => Diagnostics.Log($"Unhandled: {e.Exception}");
+        UnhandledException += (_, e) =>
+        {
+            Diagnostics.Log($"Unhandled: {e.Exception}");
+            CrashLog.Write("Unhandled UI exception", e.Exception);
+        };
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-#if DEBUG
-        if (Environment.GetCommandLineArgs().Contains("--self-check"))
-        {
-            CaptureMathChecks.Run();
-            Exit();
-            return;
-        }
-#endif
         instance = new Mutex(initiallyOwned: true, $"Local\\{InstanceName}", out var ownsInstance);
         if (!ownsInstance)
         {

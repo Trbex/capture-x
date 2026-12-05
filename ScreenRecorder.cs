@@ -1,6 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.Graphics.Canvas;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.Graphics.Capture;
@@ -8,6 +12,7 @@ using Windows.Media.Core;
 using Windows.Media.MediaProperties;
 using Windows.Media.Transcoding;
 using Windows.Storage;
+using Windows.Storage.Streams;
 
 namespace RealCaptureX;
 
@@ -15,7 +20,11 @@ internal static class ScreenRecorder
 {
     private const int Fps = 30;
 
-    public static Task RecordAsync(nint monitor, RectInt32 area, string path, bool cursor, bool smartZoom,
+    /// <summary>
+    /// Records a clean MP4. With <paramref name="clicks"/>, left clicks inside the area are logged with their video
+    /// timestamp so the Studio can zoom on them; the zoom is never baked into the recording.
+    /// </summary>
+    public static Task RecordAsync(nint monitor, RectInt32 area, string path, bool cursor, List<ClickMark>? clicks,
         RecordingAudio? audio, RecordingCamera? camera, CancellationToken stop) => Task.Run(async () =>
     {
         using var feed = new GraphicsCapture.Feed(monitor, window: false, cursor);
@@ -24,6 +33,7 @@ internal static class ScreenRecorder
         var width = Math.Max(2, (int)(area.Width * ratio) & ~1);
         var height = Math.Max(2, (int)(area.Height * ratio) & ~1);
         using var latest = new CanvasRenderTarget(feed.Device, width, height, 96);
+        using var surface = new CanvasRenderTarget(feed.Device, width, height, 96);
         using (var startup = new CancellationTokenSource(TimeSpan.FromSeconds(4)))
         using (var linked = CancellationTokenSource.CreateLinkedTokenSource(startup.Token, stop))
         using (var first = await feed.NextAsync(linked.Token))
@@ -32,6 +42,8 @@ internal static class ScreenRecorder
         var video = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)width, (uint)height);
         video.FrameRate.Numerator = Fps;
         video.FrameRate.Denominator = 1;
+        // MF_MT_DEFAULT_STRIDE: the CPU pixels are top-down; without it Media Foundation flips RGB frames.
+        video.Properties[new Guid("644B4E48-1E02-4516-B0EB-C01CA9D49AC6")] = (uint)(width * 4);
         var graphicsTrack = new VideoStreamDescriptor(video);
         var stream = audio is null
             ? new MediaStreamSource(graphicsTrack)
@@ -42,12 +54,10 @@ internal static class ScreenRecorder
         var clock = new Stopwatch();
         var videoIndex = 0L;
         var audioIndex = 0L;
-        var lastClick = TimeSpan.MinValue;
         var pressed = false;
-        var focus = new Point(width / 2.0, height / 2.0);
         Exception? sampleError = null;
         CanvasBitmap? cameraBitmap = null;
-        var outstanding = new ConcurrentDictionary<CanvasRenderTarget, byte>();
+        var buffers = new ConcurrentBag<IBuffer>();
 
         stream.Starting += (_, args) =>
         {
@@ -79,6 +89,7 @@ internal static class ScreenRecorder
 
                 var timestamp = TimeSpan.FromTicks(videoIndex++ * TimeSpan.TicksPerSecond / Fps);
                 await WaitAsync(timestamp);
+                if (clicks is not null) LogClick(timestamp);
                 using (var frame = feed.TryNext())
                     if (frame is not null) UpdateDesktop(frame);
 
@@ -87,34 +98,27 @@ internal static class ScreenRecorder
                     cameraBitmap?.Dispose();
                     cameraBitmap = recent;
                 }
-                var surface = new CanvasRenderTarget(feed.Device, width, height, 96);
-                try
+                using (var drawing = surface.CreateDrawingSession())
                 {
-                    using (var drawing = surface.CreateDrawingSession())
+                    drawing.Clear(Microsoft.UI.Colors.Black);
+                    drawing.DrawImage(latest, surface.Bounds, latest.Bounds);
+                    if (cameraBitmap is not null)
                     {
-                        drawing.Clear(Microsoft.UI.Colors.Black);
-                        var crop = smartZoom ? ZoomAt(timestamp) : latest.Bounds;
-                        drawing.DrawImage(latest, surface.Bounds, crop);
-                        if (cameraBitmap is not null)
-                        {
-                            var w = Math.Max(2, width * 0.22);
-                            var h = w * cameraBitmap.Size.Height / cameraBitmap.Size.Width;
-                            h = Math.Min(h, height * 0.3);
-                            var margin = Math.Min(width, height) * 0.026;
-                            drawing.DrawImage(cameraBitmap, new Rect(width - w - margin, height - h - margin, w, h));
-                        }
+                        var w = Math.Max(2, width * 0.22);
+                        var h = w * cameraBitmap.Size.Height / cameraBitmap.Size.Width;
+                        h = Math.Min(h, height * 0.3);
+                        var margin = Math.Min(width, height) * 0.026;
+                        drawing.DrawImage(cameraBitmap, new Rect(width - w - margin, height - h - margin, w, h));
                     }
-                    var media = MediaStreamSample.CreateFromDirect3D11Surface(surface, timestamp);
-                    media.Duration = TimeSpan.FromTicks(videoIndex * TimeSpan.TicksPerSecond / Fps) - timestamp;
-                    outstanding.TryAdd(surface, 0);
-                    media.Processed += (_, _) => Release(surface);
-                    request.Sample = media;
                 }
-                catch
-                {
-                    if (!Release(surface)) surface.Dispose();
-                    throw;
-                }
+                // CPU pixels, not CreateFromDirect3D11Surface: the hardware transcode path intermittently encoded
+                // fully drawn D3D surfaces as black frames, worst while another app had the foreground.
+                var pixels = buffers.TryTake(out var free) ? free : new byte[width * height * 4].AsBuffer();
+                surface.GetPixelBytes(pixels);
+                var media = MediaStreamSample.CreateFromBuffer(pixels, timestamp);
+                media.Duration = TimeSpan.FromTicks(videoIndex * TimeSpan.TicksPerSecond / Fps) - timestamp;
+                media.Processed += (_, _) => buffers.Add(pixels);
+                request.Sample = media;
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
@@ -155,14 +159,6 @@ internal static class ScreenRecorder
         finally
         {
             cameraBitmap?.Dispose();
-            foreach (var surface in outstanding.Keys) Release(surface);
-        }
-
-        bool Release(CanvasRenderTarget surface)
-        {
-            if (!outstanding.TryRemove(surface, out _)) return false;
-            surface.Dispose();
-            return true;
         }
 
         void UpdateDesktop(Direct3D11CaptureFrame frame)
@@ -183,7 +179,8 @@ internal static class ScreenRecorder
             stop.ThrowIfCancellationRequested();
         }
 
-        Rect ZoomAt(TimeSpan timestamp)
+        // Polled once per video frame, so a click is stamped with the frame it lands on.
+        void LogClick(TimeSpan timestamp)
         {
             var down = NativeWindow.LeftPointerPressed();
             if (down && !pressed && NativeWindow.GetCursorPos(out var point))
@@ -191,19 +188,9 @@ internal static class ScreenRecorder
                 var x = point.X - bounds.Left - area.X;
                 var y = point.Y - bounds.Top - area.Y;
                 if (x >= 0 && x < area.Width && y >= 0 && y < area.Height)
-                {
-                    focus = new Point(x * (double)width / area.Width, y * (double)height / area.Height);
-                    lastClick = timestamp;
-                }
+                    lock (clicks!) clicks.Add(new ClickMark(timestamp.TotalSeconds, (double)x / area.Width, (double)y / area.Height));
             }
             pressed = down;
-            if (lastClick == TimeSpan.MinValue) return latest.Bounds;
-            var t = (timestamp - lastClick).TotalSeconds;
-            var ramp = Math.Clamp(Math.Min(t / 0.23, (1.45 - t) / 0.42), 0, 1);
-            var zoom = 1 + 0.55 * ramp * ramp * (3 - 2 * ramp);
-            var w = width / zoom;
-            var h = height / zoom;
-            return new Rect(Math.Clamp(focus.X - w / 2, 0, width - w), Math.Clamp(focus.Y - h / 2, 0, height - h), w, h);
         }
     });
 }

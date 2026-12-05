@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 REALTRBEX
+
 using Microsoft.Graphics.Canvas;
 using Windows.Graphics.Imaging;
 using Windows.Media.Capture;
