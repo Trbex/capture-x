@@ -261,10 +261,15 @@ internal sealed class RecordingWindow : Window
             if (!QaMode.Inspect)
 #endif
                 NativeWindow.ExcludeFromCapture(this);
+            var clicks = On("Smart zoom on clicks") ? new List<ClickMark>() : null;
             await ScreenRecorder.RecordAsync(monitor, area, pending, On("Show pointer"),
-                On("Smart zoom on clicks"), audio, cameraSource, stop.Token);
+                clicks, audio, cameraSource, stop.Token);
             var path = Path.Combine(destination, $"Recording {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}.mp4");
             File.Move(pending, path);
+            // The recording is already safe; losing the click sidecar only means the Studio starts with a manual target.
+            if (clicks is { Count: > 0 })
+                try { ClickSidecar.Save(path, clicks); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             result.TrySetResult(path);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { }

@@ -14,6 +14,19 @@ public static class Program
         CrashLog.Install();
 #if DEBUG
         if (args.Contains("--self-check")) return CaptureMathChecks.Report();
+        // QA: --studio-export <source> <target> <in> <out> [<zoom start> <zoom end> <strength> <x> <y>]
+        if (args is ["--studio-export", var source, var target, var inPoint, var outPoint, .. var zoom])
+        {
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+            var number = (string text) => double.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+            var segment = zoom is [var a, var b, var s, var x, var y]
+                ? new ZoomSegment { Enabled = true, Start = number(a), End = number(b), Strength = number(s), TargetX = number(x), TargetY = number(y) }
+                : null;
+            File.WriteAllBytes(target, []);
+            StudioExport.RenderAsync(source, target, new StudioEdit(number(inPoint), number(outPoint), 1, segment,
+                ClickSidecar.Load(source))).GetAwaiter().GetResult();
+            return 0;
+        }
 #endif
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Microsoft.UI.Xaml.Application.Start(_ =>

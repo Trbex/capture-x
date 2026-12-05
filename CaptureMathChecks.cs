@@ -52,6 +52,43 @@ internal static class CaptureMathChecks
             throw new InvalidOperationException("Shortcut validation accepted an incorrect virtual key.");
         SpringChecks();
         SearchChecks();
+        StudioChecks();
+    }
+
+    /// <summary>Zoom timing/framing shared by preview and export, and the timeline clamps.</summary>
+    private static void StudioChecks()
+    {
+        var zoom = new ZoomSegment { Enabled = true, Start = 2, End = 6, Strength = 2, TargetX = 0.25, TargetY = 0.25 };
+        var none = Array.Empty<ClickMark>();
+        if (ZoomMath.Crop(1.9, zoom, none, 1280, 720) != new Windows.Foundation.Rect(0, 0, 1280, 720) ||
+            ZoomMath.Crop(4, zoom, none, 1280, 720) != new Windows.Foundation.Rect(0, 0, 640, 360) ||
+            Math.Abs(ZoomMath.Amount(2 + ZoomMath.Ramp / 2, zoom) - 1.5) > 1e-9 || ZoomMath.Amount(6, zoom) != 1)
+            throw new InvalidOperationException("Zoom timing or framing changed.");
+        var centred = ZoomMath.Crop(4, new ZoomSegment { Enabled = true, Start = 2, End = 6, Strength = 2 }, none, 1280, 720);
+        if (centred != new Windows.Foundation.Rect(320, 180, 640, 360))
+            throw new InvalidOperationException("A centred zoom target was not centred.");
+        ClickMark[] clicks = [new(3, 0.1, 0.2), new(4, 0.9, 0.8)];
+        var follow = new ZoomSegment { Enabled = true, FollowClicks = true, Start = 2, End = 6, Strength = 2 };
+        if (ZoomMath.Focus(2.5, follow, clicks) != (0.1, 0.2) || ZoomMath.Focus(3.9, follow, clicks) != (0.1, 0.2) ||
+            ZoomMath.Focus(4 + ZoomMath.Pan, follow, clicks) != (0.9, 0.8))
+            throw new InvalidOperationException("Click focus did not hold and pan between clicks.");
+        if (TimelineEdit.Trim(1, 5, SpanEdge.Start, 10, 0, 8, 0.5) != (4.5, 5) ||
+            TimelineEdit.Trim(1, 5, SpanEdge.End, 10, 0, 8, 0.5) != (1, 8) ||
+            TimelineEdit.Trim(1, 5, SpanEdge.Start, -3, 0, 8, 0.5) != (0, 5) ||
+            TimelineEdit.Move(1, 5, 10, 0, 8) != (4, 8) || TimelineEdit.Move(1, 5, -3, 0, 8) != (0, 4))
+            throw new InvalidOperationException("Timeline clamps let an edge cross or leave the recording.");
+        // The timeline curve draws ZoomMath.Keys; the preview and export evaluate the same keys.
+        var shortZoom = new ZoomSegment { Enabled = true, Start = 1, End = 1.6, Strength = 2.5 };
+        foreach (var (time, value) in ZoomMath.Keys(zoom).Concat(ZoomMath.Keys(shortZoom)))
+            if (Math.Abs(ZoomMath.Amount(time, time < 2 ? shortZoom : zoom) - value) > 1e-9)
+                throw new InvalidOperationException("The zoom curve keys do not match the zoom amount.");
+        if (Math.Abs(ZoomMath.Keys(shortZoom)[1].Time - 1.3) > 1e-9 || Math.Abs(ZoomMath.Keys(shortZoom)[2].Time - 1.3) > 1e-9)
+            throw new InvalidOperationException("A short zoom segment ramps past its middle.");
+        var peaks = new float[4];
+        // Stereo 4 Hz audio over 1 s: frame 1 lands in bucket 1, frame 3 (loudest) in bucket 3.
+        Waveform.Add(peaks, [0, 0, 16384, -8192, 0, 0, -32768, 100], 2, 4, 0, TimeSpan.TicksPerSecond);
+        if (peaks[0] != 0 || peaks[1] != 0.5f || peaks[2] != 0 || peaks[3] != 1 || Math.Abs(Waveform.Normalize([0.01f, 0.02f])[1] - 0.4f) > 1e-6)
+            throw new InvalidOperationException("Waveform peaks landed in the wrong bucket or scaled wrongly.");
     }
 
     private static void SearchChecks()

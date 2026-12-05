@@ -124,7 +124,7 @@ jobs:
             'Tesseract.dll', 'x64\tesseract50.dll', 'x64\leptonica-1.82.0.dll',
             'NAudio.Core.dll', 'NAudio.Wasapi.dll',
             'Assets\tessdata\eng.traineddata', 'Assets\tessdata\ces.traineddata', 'Assets\tessdata\LICENSE',
-            'Assets\Licenses\Leptonica.txt', 'Assets\Licenses\NAudio.txt',
+            'Assets\Licenses\Leptonica.txt', 'Assets\Licenses\NAudio.txt', 'Assets\Licenses\FilmCraft.txt',
             'THIRD-PARTY-NOTICES.md', 'LICENSE', 'LICENSE-EXCEPTION', 'TRADEMARKS.md'
           )
           $missing = $required | Where-Object { -not (Test-Path (Join-Path $root $_)) }

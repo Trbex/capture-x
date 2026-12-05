@@ -30,6 +30,16 @@ These binaries are redistributable under Microsoft's terms but are not free soft
 | Win2D 1.4.0 | `Microsoft.Graphics.Canvas.dll`, `Microsoft.Graphics.Canvas.Interop.dll` | The NuGet package links to Microsoft's Win2D license terms. The Win2D source on GitHub is MIT-licensed; whether that license covers these binaries was **not verified**. |
 | Windows SDK projection for .NET 10.0.26100.57 | `Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` | The NuGet package links to the Windows SDK license terms, which were **not read** for this notice. `WinRT.Runtime.dll` is built from CsWinRT, which is MIT-licensed on GitHub; that the binary carries the MIT license was **not verified**. |
 
+## Adapted source code
+
+Small routines adapted into REAL Capture X's own source files. They are compiled into `RealCaptureX.dll`, not shipped as separate files.
+
+| Component | Where | License | Source |
+| --- | --- | --- | --- |
+| FilmCraft trim and move clamps (`trim_caption`, `move_captions` in `crates/edit/src/captions.rs`) | `TimelineEdit` in `StudioProject.cs` | MIT (FilmCraft is offered under MIT or Apache-2.0; MIT was chosen). Copyright (c) 2026 ArtCraft Team and the FilmCraft contributors. See `Assets/Licenses/FilmCraft.txt`. | [storytold/filmcraft](https://github.com/storytold/filmcraft) at commit `d69e50cb1d2922ed787e5daa0e26cc4c21cd503a` |
+
+The zoom keyframe evaluation in `ZoomMath` follows the approach of EffectCraft's `crates/keyframe/src/lib.rs` (`evaluate`) at commit `cacf3ebba787579f1173bd928acb52bd8fdf40b8`. It was studied but no code was copied, so no notice is required for it.
+
 ## Project marks
 
 The GPL covers copyright only. The name REAL Capture X and its logo are covered by the [trademark and branding policy](TRADEMARKS.md).
