@@ -8,7 +8,7 @@
     <RootNamespace>RealCaptureX</RootNamespace>
     <AssemblyName>RealCaptureX</AssemblyName>
     <Product>REAL Capture X</Product>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <Copyright>Copyright © 2026 REALTRBEX. Licensed under GPL-3.0-only.</Copyright>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
